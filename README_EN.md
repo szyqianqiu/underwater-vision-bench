@@ -45,6 +45,12 @@ Three observations that survived our runs:
 2. **No-reference and full-reference metrics disagree on the same image** (UDCP: UCIQE rank 3, PSNR last, 4.7 dB *below* no enhancement).
 3. **Out-of-domain weights can score below identity** — the low-light Retinexformer model is a net loss on underwater data.
 
+**Three more no-reference rulers (NIQE↓ / BRISQUE↓ / MUSIQ↑, pyiqa 0.1.17, all 890 images): change the ruler, change the ranking.**
+
+- NIQE ranks CLAHE 1st (3.53) but puts Water-Net (4.39) *behind* the unenhanced raw (4.32); BRISQUE does the opposite — Water-Net 1st (17.15), CLAHE only 6th (24.03).
+- MUSIQ ranks Semi-UIR 1st (54.10); UIQM's winner Ucolor is only 5th on MUSIQ (51.85, below raw 51.97).
+- The rulers disagree with each other too: 10-method Spearman NIQE–UIQM = **0.04**, NIQE–BRISQUE 0.59, NIQE–MUSIQ 0.72. Full table: `results/uieb_noref_full890.csv`, script `tools/eval_noref.py`.
+
 ### Enhancement → Detection (YOLOv8s, URPC2020 val, raw baseline mAP50 = 0.8576)
 
 | Method | Protocol B (detector trained on raw) | Protocol A (retrained on enhanced) |
