@@ -1,0 +1,2 @@
+provider,imgsz,opset,size_mb,n_images,mean_ms,median_ms,p95_ms,fps_cpu,notes
+CPUExecutionProvider,640,17,42.7,20,26.52,26.5,27.57,37.7,"onnxruntime 1.32.0; single-image batch=1; preprocessing excluded; available EPs: AzureExecutionProvider,CPUExecutionProvider"

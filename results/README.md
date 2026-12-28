@@ -10,6 +10,7 @@
 | `uieb_enhancement_full890.csv` | 9 个增强方法在 UIEB 890 对上的 PSNR / SSIM / UIQM / UCIQE / 延迟 |
 | `urpc2020_detection_yolov8s.csv` | 增强 → 检测（YOLOv8s）两套协议的 mAP 对比，含种子噪声对照 |
 | `verify_identity_full890.csv` / `.json` | identity 基线重跑产物，用于校验本仓库代码与上表一致（PSNR 17.356 / SSIM 0.7676 / UIQM 2.359 / UCIQE 0.5435） |
+| `onnx_latency_yolov8s.csv` | 导出 ONNX（opset 17，fp32，42.7 MB）在 onnxruntime CPU 上的单张延迟（中位 26.5 ms，37.7 FPS） |
 
 注意：
 

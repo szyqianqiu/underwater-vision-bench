@@ -20,3 +20,7 @@ out/
 .idea/
 .DS_Store
 Thumbs.db
+
+# ultralytics val outputs
+runs/
+

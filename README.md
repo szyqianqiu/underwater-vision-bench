@@ -84,6 +84,16 @@ python demo/demo.py --weights /path/to/E001_best.pt \
     --images /path/to/URPC2020/yolo/images/val --out demo/underwater_demo.mp4 --n 6
 ```
 
+### 2.4 ONNX 导出与 CPU 延迟
+
+`tools/onnx_latency.py` 测单张延迟（onnxruntime 1.32，CPU only，batch=1，不含前处理；RTX 5070 Ti 机器上测得）：
+
+| 模型 | 大小 | opset | 精度（ultralytics 复评） | CPU 延迟中位 | CPU 吞吐 |
+|---|---|---:|---|---:|---:|
+| YOLOv8s（E001，raw 训练）fp32 | 42.7 MB | 17 | mAP50 0.8507 / mAP50-95 0.5094 | 26.5 ms（p95 27.6） | 37.7 FPS |
+
+> ONNX 复评的 mAP50 比 PyTorch 的 0.8576 低 0.69 pp（后处理/精度路径差异），这里如实记录；延迟是 CPU-only 数字，GPU / TensorRT 未测。
+
 ---
 
 ## 3. 怎么跑
@@ -125,10 +135,13 @@ underwater-vision-bench/
 ├── results/
 │   ├── uieb_enhancement_full890.csv
 │   ├── urpc2020_detection_yolov8s.csv
+│   ├── onnx_latency_yolov8s.csv
 │   └── verify_identity_full890.csv
 ├── demo/
 │   ├── demo.py               # 生成端到端演示视频（需 ultralytics）
 │   └── underwater_demo.mp4   # 30 秒对比视频
+├── tools/
+│   └── onnx_latency.py       # ONNX 单张延迟测速（onnxruntime）
 ├── docs/
 │   ├── protocol.md           # 指标口径 · 数据集划分 · 协议 A/B 定义 · 局限
 │   └── figs/qual_compare_uieb.png
@@ -166,7 +179,8 @@ underwater-vision-bench/
 - [ ] 检测只有单种子（另跑了 seed=1 复核 raw：0.8575，噪声带 ≤0.1pp），缺多种子置信区间
 - [ ] 延迟是「参考机单次测量」，没做 100 次重复取分位
 - [ ] 只有增强→检测，还没接分割 / 分类下游
-- [ ] ONNX / TensorRT 导出与边缘端 FPS 尚未入仓
+- [x] ONNX 导出（opset 17）+ onnxruntime CPU 延迟已入仓（2.4 节 / `results/onnx_latency_yolov8s.csv`）
+- [ ] TensorRT / Jetson 边缘端 FPS 尚未测
 
 ## License
 
