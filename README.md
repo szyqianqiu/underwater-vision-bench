@@ -42,6 +42,10 @@
 > ⚠ 标注的三行是社区权重、**可能包含 UIEB 训练样本**，只能当「上限估计」看，不能当公平对比。
 > 完整表（含 std / 口径 / 备注）：[`results/uieb_enhancement_full890.csv`](results/uieb_enhancement_full890.csv)
 
+定性对比（UIEB 样例，3 行 × 6 列：Raw / CLAHE / UWB / UDCP / FUnIE-GAN / Reference）：
+
+![qualitative comparison on UIEB](docs/figs/qual_compare_uieb.png)
+
 三条能直接写进论文/博客的观察：
 
 - **UIQM 高 ≠ PSNR 高。** UWB 的 UIQM（2.6688）比 FUnIE-GAN（2.6014）高，但 PSNR 只差 0.87 dB 的 `identity`——无参考指标会被对比度/锐化「骗」。
@@ -68,6 +72,17 @@
 - 用检测损失去微调增强器（冻结检测器、只训生成器 15 epoch）能把 FUnIE-GAN 从 0.5035 拉回 0.8455，但**仍低于原图 0.8576**。
 
 > 完整表：[`results/urpc2020_detection_yolov8s.csv`](results/urpc2020_detection_yolov8s.csv)；协议定义见 [`docs/protocol.md`](docs/protocol.md)
+
+### 2.3 演示视频（30 秒）
+
+[`demo/underwater_demo.mp4`](demo/underwater_demo.mp4) —— 同一个 YOLOv8s 检测器，左边原图、右边 CLAHE 增强，逐张对比检出框数量。
+
+重跑（需要 `ultralytics` 和自训练的检测器权重，权重不入仓）：
+
+```bash
+python demo/demo.py --weights /path/to/E001_best.pt \
+    --images /path/to/URPC2020/yolo/images/val --out demo/underwater_demo.mp4 --n 6
+```
 
 ---
 
@@ -111,8 +126,12 @@ underwater-vision-bench/
 │   ├── uieb_enhancement_full890.csv
 │   ├── urpc2020_detection_yolov8s.csv
 │   └── verify_identity_full890.csv
-└── docs/
-    └── protocol.md     # 指标口径 · 数据集划分 · 协议 A/B 定义 · 局限
+├── demo/
+│   ├── demo.py               # 生成端到端演示视频（需 ultralytics）
+│   └── underwater_demo.mp4   # 30 秒对比视频
+├── docs/
+│   ├── protocol.md           # 指标口径 · 数据集划分 · 协议 A/B 定义 · 局限
+│   └── figs/qual_compare_uieb.png
 ```
 
 ---
