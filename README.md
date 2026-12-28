@@ -59,6 +59,10 @@
 - 三把尺子彼此也不一致：10 方法 Spearman，NIQE–UIQM 仅 **0.04**，NIQE–BRISQUE 0.59，NIQE–MUSIQ 0.72。
 - 数字：[`results/uieb_noref_full890.csv`](results/uieb_noref_full890.csv)。复现：`tools/eval_noref.py`（顶部可改输入/输出目录；需 `pip install pyiqa`）。
 
+![rank flip under 7 metrics](docs/figs/noref_rank_flip_uieb890.png)
+
+同一批 890 张图、同一组方法，7 把尺子（PSNR/SSIM/UIQM/UCIQE/NIQE/BRISQUE/MUSIQ）给出的名次热图（1=最好）。
+
 ### 2.2 增强 → 检测：两套协议，结论完全不同
 
 检测器 YOLOv8s（50 epoch / 640 / seed 0），原始图基线 **mAP50 = 0.8576**、mAP50-95 = 0.5129。

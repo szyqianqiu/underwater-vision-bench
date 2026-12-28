@@ -51,6 +51,10 @@ Three observations that survived our runs:
 - MUSIQ ranks Semi-UIR 1st (54.10); UIQM's winner Ucolor is only 5th on MUSIQ (51.85, below raw 51.97).
 - The rulers disagree with each other too: 10-method Spearman NIQE–UIQM = **0.04**, NIQE–BRISQUE 0.59, NIQE–MUSIQ 0.72. Full table: `results/uieb_noref_full890.csv`, script `tools/eval_noref.py`.
 
+![rank flip under 7 metrics](docs/figs/noref_rank_flip_uieb890.png)
+
+Ranks of the same 10 methods on the same 890 images under 7 rulers (PSNR/SSIM/UIQM/UCIQE/NIQE/BRISQUE/MUSIQ; 1 = best).
+
 ### Enhancement → Detection (YOLOv8s, URPC2020 val, raw baseline mAP50 = 0.8576)
 
 | Method | Protocol B (detector trained on raw) | Protocol A (retrained on enhanced) |
