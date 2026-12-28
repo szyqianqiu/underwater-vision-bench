@@ -1,0 +1,18 @@
+# results/
+
+本目录是实测结果的汇总表，所有数字由 `uvbench` 在以下环境跑出：
+
+- GPU：RTX 5070 Ti 16G · PyTorch 2.11 (cu128) · Python 3.13
+- 数据：UIEB 全量 890 对（`raw-890` / `reference-890`）；URPC2020 验证集 555 张 4 类
+
+| 文件 | 内容 |
+|---|---|
+| `uieb_enhancement_full890.csv` | 9 个增强方法在 UIEB 890 对上的 PSNR / SSIM / UIQM / UCIQE / 延迟 |
+| `urpc2020_detection_yolov8s.csv` | 增强 → 检测（YOLOv8s）两套协议的 mAP 对比，含种子噪声对照 |
+| `verify_identity_full890.csv` / `.json` | identity 基线重跑产物，用于校验本仓库代码与上表一致（PSNR 17.356 / SSIM 0.7676 / UIQM 2.359 / UCIQE 0.5435） |
+
+注意：
+
+- `note` 列里标了 `POSSIBLY TRAINED ON UIEB` 的方法只能当上限估计，不能当公平对比；
+- 延迟是参考机单次测量，不是严格 benchmark；
+- 检测结果目前只有单种子（seed=0），另跑了 seed=1 复核 raw（0.8575），种子噪声带 ≤ 0.1pp。

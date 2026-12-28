@@ -1,0 +1,17 @@
+exp_id,method,protocol,detector,epochs,imgsz,seed,mAP50,mAP50_95,delta_mAP50_pct,note
+E001,raw (no enhancement),raw->raw,yolov8s,50,640,0,0.8576,0.5129,0.0,reference row
+E001b,raw (no enhancement) seed=1,raw->raw,yolov8s,50,640,1,0.8575,0.5120,-0.01,seed noise band <=0.1pp
+E002-B,FUnIE-GAN,B,yolov8s,50,640,0,0.5035,0.2588,-41.3,enhance val only; detector trained on raw
+E003-B,Water-Net,B,yolov8s,50,640,0,0.5375,0.2795,-37.3,enhance val only; detector trained on raw
+E004-B,Ucolor,B,yolov8s,50,640,0,0.7258,0.3981,-15.4,enhance val only; detector trained on raw
+E006-B,Retinexformer,B,yolov8s,50,640,0,0.6982,0.3943,-18.6,enhance val only; detector trained on raw
+E006S,Semi-UIR,B,yolov8s,50,640,0,0.6368,0.3295,-25.7,enhance val only; detector trained on raw
+E107-B,CLAHE,B,yolov8s,50,640,0,0.7394,0.4042,-13.8,best of protocol B
+E108-B,UWB,B,yolov8s,50,640,0,0.5421,0.2932,-36.8,enhance val only; detector trained on raw
+E109-B,UDCP,B,yolov8s,50,640,0,0.6527,0.3592,-23.9,enhance val only; detector trained on raw
+E002-A,FUnIE-GAN,A,yolov8s,50,640,0,0.8182,0.4721,-4.6,detector retrained on enhanced data
+E003-A,Water-Net,A,yolov8s,50,640,0,0.8486,0.5066,-1.1,detector retrained on enhanced data
+E107-A,CLAHE,A,yolov8s,50,640,0,0.8436,0.5011,-1.6,detector retrained on enhanced data
+E108-A,UWB,A,yolov8s,50,640,0,0.8547,0.5147,-0.3,detector retrained on enhanced data
+E109-A,UDCP,A,yolov8s,50,640,0,0.8399,0.4954,-2.1,detector retrained on enhanced data
+E202,FUnIE-GAN + detection-loss fine-tune,-,yolov8s (frozen),15,640,0,0.8455,0.5037,-1.21,generator fine-tuned through a frozen detector

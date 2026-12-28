@@ -1,0 +1,154 @@
+# underwater-vision-bench
+
+> 一个轻量的水下图像增强 / 检测评测工具箱：**四个指标**（PSNR、SSIM、UIQM、UCIQE）+ **四个无权重传统基线** + **一份可以直接对表的基线数字**。
+> 不需要深度学习框架也能跑；指标与官方实现逐张对拍过（`pytest` 8 项全过）。
+
+---
+
+## 1. 这个仓库解决什么问题
+
+水下视觉论文和项目里，有两件事常年说不清楚：
+
+1. **指标口径不统一。** UIQM / UCIQE 各家实现细节不同（缩放尺寸、色彩空间、分块大小），同一张图能算出不同的数；PSNR / SSIM 的归一化范围也经常被含糊处理。
+2. **增强指标和下游任务脱节。** 论文里「UIQM 更高」的增强方法，接到检测器前面常常反而掉点——但很少有人把两条链路的数字放在同一张表里。
+
+这个仓库就是为这两件事准备的：
+
+- `uvbench/metrics.py`：PSNR / SSIM（skimage，[0,1]）+ UIQM（对齐 FUnIE-GAN 官方 `uqim_utils.py`）+ UCIQE（对齐 JOU-UIP 官方 Python 版），有逐张对拍测试；
+- `uvbench/enhance.py`：4 个不需要预训练权重的基线（identity / CLAHE / UWB / UDCP），一条命令跑完 UIEB 全量 890 张；
+- `results/`：我本机实测的增强基线表 + 检测链路两套协议（A/B）的对比表，可以直接拿来当参照系。
+
+---
+
+## 2. 现在测出的数字
+
+**环境**：RTX 5070 Ti 16G / PyTorch 2.11 (cu128) / Python 3.13。
+**数据**：UIEB 全量 890 对（`raw-890` 对 `reference-890`）；检测用 URPC2020 验证集（555 张，4 类：海参 / 海胆 / 扇贝 / 海星）。
+
+### 2.1 增强基线（UIEB 890 对全量）
+
+| 方法 | PSNR↑ | SSIM↑ | UIQM↑ | UCIQE↑ | 延迟 ms/张 | 说明 |
+|---|---:|---:|---:|---:|---:|---|
+| identity（不增强） | 17.3555 | 0.7676 | 2.3592 | 0.5435 | 0.0 | 下界参照 |
+| CLAHE（LAB-L） | 17.6469 | 0.8195 | 2.4508 | 0.5645 | 4.2 | 无权重 |
+| UWB（红通道补偿+灰度世界） | 17.6591 | 0.8003 | 2.6688 | 0.5663 | 49.9 | 无权重 |
+| UDCP（水下暗通道） | 12.6182 | 0.6282 | 2.0336 | 0.5965 | 161.4 | 无权重 |
+| FUnIE-GAN | 16.7906 | 0.6316 | 2.6014 | 0.5640 | 1.15 | 官方权重，256 尺度 |
+| Water-Net | 22.9113 | 0.8746 | 3.0046 | 0.5999 | 112.0 | ⚠ 权重可能见过 UIEB |
+| Ucolor | 22.8630 | 0.8981 | 3.0076 | 0.5940 | 833.93 | ⚠ 权重可能见过 UIEB |
+| Retinexformer | 15.0579 | 0.6169 | 2.4654 | 0.5379 | 312.44 | 低光 LOL-v2 权重，跨域下限 |
+| Semi-UIR | 23.8585 | 0.9126 | 2.9146 | 0.6088 | 359.81 | ⚠ 权重可能见过 UIEB |
+
+> ⚠ 标注的三行是社区权重、**可能包含 UIEB 训练样本**，只能当「上限估计」看，不能当公平对比。
+> 完整表（含 std / 口径 / 备注）：[`results/uieb_enhancement_full890.csv`](results/uieb_enhancement_full890.csv)
+
+三条能直接写进论文/博客的观察：
+
+- **UIQM 高 ≠ PSNR 高。** UWB 的 UIQM（2.6688）比 FUnIE-GAN（2.6014）高，但 PSNR 只差 0.87 dB 的 `identity`——无参考指标会被对比度/锐化「骗」。
+- **无参考指标和参考指标会在同一张图上打架。** UDCP 的 UCIQE 排第 3（0.5965），PSNR 却垫底（12.62，比不增强还低 4.7 dB）。
+- **跨域权重会掉到 identity 以下。** 非水下训练的 Retinexformer，四个指标全部低于不增强——拿它当「深水增强」用是负收益。
+
+### 2.2 增强 → 检测：两套协议，结论完全不同
+
+检测器 YOLOv8s（50 epoch / 640 / seed 0），原始图基线 **mAP50 = 0.8576**、mAP50-95 = 0.5129。
+
+| 方法 | 协议 B（检测器只见过原图） | 协议 A（检测器在增强图上重训） |
+|---|---:|---:|
+| FUnIE-GAN | 0.5035（−41.3%） | 0.8182（−4.6%） |
+| Water-Net | 0.5375（−37.3%） | 0.8486（−1.1%） |
+| Ucolor | 0.7258（−15.4%） | — |
+| Retinexformer | 0.6982（−18.6%） | — |
+| Semi-UIR | 0.6368（−25.7%） | — |
+| CLAHE | 0.7394（−13.8%） | 0.8436（−1.6%） |
+| UWB | 0.5421（−36.8%） | 0.8547（−0.3%） |
+| UDCP | 0.6527（−23.9%） | 0.8399（−2.1%） |
+
+- **协议 B（先增强、再用原图训练好的检测器）全线掉点，最多掉 41 个点。** 增强引入的分布偏移把检测器打穿了。
+- **协议 A（检测器在增强域重训）基本能追回损失。** UWB 的 mAP50 只差 0.3 个点、mAP50-95 甚至 +0.4pp（都在种子噪声带内，算持平）；CLAHE 只掉 1.6 个点。
+- 用检测损失去微调增强器（冻结检测器、只训生成器 15 epoch）能把 FUnIE-GAN 从 0.5035 拉回 0.8455，但**仍低于原图 0.8576**。
+
+> 完整表：[`results/urpc2020_detection_yolov8s.csv`](results/urpc2020_detection_yolov8s.csv)；协议定义见 [`docs/protocol.md`](docs/protocol.md)
+
+---
+
+## 3. 怎么跑
+
+```bash
+pip install -r requirements.txt
+
+# 1) 指标对拍测试（不需要 GPU、不需要数据）
+python -m pytest tests -q
+
+# 2) 直接跑内置基线：UIEB 全量 890 张
+python -m uvbench.evaluate --uieb_root /path/to/UIEB --method clahe \
+    --out results/clahe.csv --save_preds out/clahe
+
+# 3) 评你自己的方法：把输出图和 reference 同名放好
+python -m uvbench.evaluate --pred_dir out/my_method --ref_dir /path/to/UIEB/reference-890 \
+    --out results/my_method.csv
+```
+
+`--out` 写逐图 CSV（`name,psnr,ssim,uiqm,uciqe,time_ms` + 末行 `MEAN`），同名 `.json` 写带 std / median 的汇总。
+`--limit 20` 可以只跑前 20 张做冒烟。
+
+**复现校验**：本仓库里 `results/verify_identity_full890.csv` 是 identity 基线在 UIEB 890 张上的重跑结果，PSNR 17.356 / SSIM 0.7676 / UIQM 2.359 / UCIQE 0.5435，与 2.1 表一致。
+
+---
+
+## 4. 目录结构
+
+```
+underwater-vision-bench/
+├── uvbench/
+│   ├── metrics.py      # PSNR / SSIM / UIQM / UCIQE
+│   ├── dataset.py      # UIEB 配对读取（raw-890 / reference-890 / challenging-60）
+│   ├── enhance.py      # identity / clahe / uwb / udcp
+│   └── evaluate.py     # 评测 CLI
+├── tests/
+│   ├── test_metrics.py # 8 项：含 UIQM/UCIQE 与官方实现逐张对拍
+│   └── reference_impl.py
+├── results/
+│   ├── uieb_enhancement_full890.csv
+│   ├── urpc2020_detection_yolov8s.csv
+│   └── verify_identity_full890.csv
+└── docs/
+    └── protocol.md     # 指标口径 · 数据集划分 · 协议 A/B 定义 · 局限
+```
+
+---
+
+## 5. 指标口径（写论文照抄）
+
+- **PSNR / SSIM**：`skimage`，图归一化到 [0,1]，`data_range=1.0`；SSIM 用 `channel_axis=-1`。
+- **UIQM**：FUnIE-GAN 官方 `Evaluation/uqim_utils.py` 的公式（UICM / UISM / UIConM），向量化实现；**默认按原图分辨率算**，要与官方表对齐传 `uiqm(img, resize=(256,256))`。
+- **UCIQE**：JOU-UIP/UCIQE 官方 Python 版（`cv2 RGB2LAB`，8-bit），系数 c1=0.4680 / c2=0.2745 / c3=0.2576。
+- **延迟**：单张端到端 wall-clock，RTX 5070 Ti，含模型前处理；不同方法的测法在各次实验里略有差异（见 CSV 的 `note` 列）。
+
+---
+
+## 6. 基准 / 权重来源
+
+- UIEB — Li et al., *An Underwater Image Enhancement Benchmark Dataset and Beyond*, IEEE TIP 2020
+- URPC2020 — 大连水下机器人目标抓取大赛 2020 数据集
+- FUnIE-GAN — Islam et al., IEEE RA-L 2020
+- UWB — Ancuti et al., IEEE TIP 2018
+- UDCP — Drews et al., WACV 2015
+- Water-Net — Li et al., IEEE TIP 2020
+- Ucolor — Li et al., IEEE TIP 2021
+- Retinexformer — Cai et al., ICCV 2023
+- Semi-UIR — Huang et al., CVPR 2024
+- YOLOv8 — Ultralytics
+
+---
+
+## 7. 已知局限 / 下一步
+
+- [ ] UIEB 官方 split（712/89/89）尚未接入，目前是全量 890 对平均
+- [ ] 检测只有单种子（另跑了 seed=1 复核 raw：0.8575，噪声带 ≤0.1pp），缺多种子置信区间
+- [ ] 延迟是「参考机单次测量」，没做 100 次重复取分位
+- [ ] 只有增强→检测，还没接分割 / 分类下游
+- [ ] ONNX / TensorRT 导出与边缘端 FPS 尚未入仓
+
+## License
+
+MIT — 见 [LICENSE](LICENSE)。

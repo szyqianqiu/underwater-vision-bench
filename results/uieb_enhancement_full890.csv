@@ -1,0 +1,10 @@
+method,n,psnr,ssim,uiqm,uciqe,latency_ms,setting,note
+identity,890,17.3555,0.7676,2.3592,0.5435,0.0,raw as-is,baseline: no enhancement
+CLAHE (LAB-L),890,17.6469,0.8195,2.4508,0.5645,4.2,clipLimit=2.0 tile=8x8 on L,training-free
+UWB,890,17.6591,0.8003,2.6688,0.5663,49.9,red-channel compensation + gray-world,training-free
+UDCP,890,12.6182,0.6282,2.0336,0.5965,161.4,dark channel on G/B + guided filter,training-free
+FUnIE-GAN,890,16.7906,0.6316,2.6014,0.5640,1.15,256x256 resize -> model -> resize back,official PyTorch weights
+Water-Net,890,22.9113,0.8746,3.0046,0.5999,112.0,native resolution (768 tiles >1.1MP),community PyTorch weights; POSSIBLY TRAINED ON UIEB -> upper bound
+Ucolor,890,22.8630,0.8981,3.0076,0.5940,833.93,GDCP per-image; 768 tiles,official TF1 weights ported; POSSIBLY TRAINED ON UIEB -> upper bound
+Retinexformer,890,15.0579,0.6169,2.4654,0.5379,312.44,LOL-v2-real low-light weights (cross-domain),not trained underwater -> lower bound
+Semi-UIR,890,23.8585,0.9126,2.9146,0.6088,359.81,768 tiles (108 images),official weights; POSSIBLY TRAINED ON UIEB -> upper bound

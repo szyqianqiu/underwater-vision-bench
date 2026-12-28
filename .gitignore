@@ -1,0 +1,22 @@
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# data & outputs
+data/
+datasets/
+out/
+*.pth
+*.pt
+*.onnx
+*.engine
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
