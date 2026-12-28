@@ -52,6 +52,13 @@
 - **无参考指标和参考指标会在同一张图上打架。** UDCP 的 UCIQE 排第 3（0.5965），PSNR 却垫底（12.62，比不增强还低 4.7 dB）。
 - **跨域权重会掉到 identity 以下。** 非水下训练的 Retinexformer，四个指标全部低于不增强——拿它当「深水增强」用是负收益。
 
+**再补三把无参考尺子（NIQE↓ / BRISQUE↓ / MUSIQ↑，pyiqa 0.1.17，全量 890 张）：换尺子，名次就翻。**
+
+- NIQE 把 CLAHE 排第 1（3.53），却把 **Water-Net（4.39）排到不增强的原始图（4.32）之后**；BRISQUE 反过来把 Water-Net 排第 1（17.15）、CLAHE 只排第 6（24.03）。
+- MUSIQ 把 Semi-UIR 排第 1（54.10）；UIQM 第 1 的 Ucolor 在 MUSIQ 只排第 5（51.85，低于原始图 51.97）。
+- 三把尺子彼此也不一致：10 方法 Spearman，NIQE–UIQM 仅 **0.04**，NIQE–BRISQUE 0.59，NIQE–MUSIQ 0.72。
+- 数字：[`results/uieb_noref_full890.csv`](results/uieb_noref_full890.csv)。复现：`tools/eval_noref.py`（顶部可改输入/输出目录；需 `pip install pyiqa`）。
+
 ### 2.2 增强 → 检测：两套协议，结论完全不同
 
 检测器 YOLOv8s（50 epoch / 640 / seed 0），原始图基线 **mAP50 = 0.8576**、mAP50-95 = 0.5129。
