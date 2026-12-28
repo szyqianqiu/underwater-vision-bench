@@ -14,4 +14,4 @@ E003-A,Water-Net,A,yolov8s,50,640,0,0.8486,0.5066,-1.1,detector retrained on enh
 E107-A,CLAHE,A,yolov8s,50,640,0,0.8436,0.5011,-1.6,detector retrained on enhanced data
 E108-A,UWB,A,yolov8s,50,640,0,0.8547,0.5147,-0.3,detector retrained on enhanced data
 E109-A,UDCP,A,yolov8s,50,640,0,0.8399,0.4954,-2.1,detector retrained on enhanced data
-E202,FUnIE-GAN + detection-loss fine-tune,-,yolov8s (frozen),15,640,0,0.8455,0.5037,-1.21,generator fine-tuned through a frozen detector
+E202,FUnIE-GAN + detection-loss fine-tune,-,yolov8s (frozen),15,640,0,0.8455,0.5037,-1.41,relative % here (-1.41%); paper abstracts quote the absolute gap 1.21 pp (0.8576 -> 0.8455)
