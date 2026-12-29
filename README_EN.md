@@ -70,42 +70,35 @@ Ranks of the same 10 methods on the same 890 images under 7 rulers (PSNR/SSIM/UI
 
 **Takeaway**: under Protocol B every enhancement hurts detection (up to −41 points) because of the domain shift; under Protocol A the loss is mostly recovered (UWB is within the seed noise band). Fine-tuning the enhancer through a frozen detector brings FUnIE-GAN back to 0.8455, still below the raw 0.8576.
 
-**Extension: does degradation-augmented training still work on the smaller YOLOv8n?** (four recipes × 2 seeds each, 499 held-out test images; 50 epochs from COCO, best epoch on the original 555 clean val; four-way = clean/deg1/deg2/deg3 25% each, six-way equal = clean/deg1/deg2/deg3/deg4g/deg5m 1/6 each, five-way = clean 25% + deg1/deg2/deg3/deg5b 18.75% each)
+**Extension: does degradation-augmented training still work on smaller and larger detectors (YOLOv8n / s / m)?** (three scales × five recipes × 3 seeds, 499 held-out test images; 39 of 45 runs done)
 
-Nine-condition means (test 499, mAP50-95 %, 2-seed mean; ranges in the CSV):
+The other route we tested is not "enhance first, detect later" but "mix degraded copies into detector training" (50 epochs from COCO, best epoch on the original 555 clean val): **four-way** = clean/deg1/deg2/deg3 25% each; **five-way** = clean 25% + deg1/deg2/deg3/deg5b 18.75% each; **six-way equal** = clean/deg1/deg2/deg3/deg4g/deg5m 1/6 each; **six-way 25/15** = clean 25% + each of the five degradations 15% (run to three seeds on YOLOv8s only). Three seeds per cell; the training seed and the degradation-sampling RNG move together, and the three seeds share the same 499 test images.
 
-| Condition | raw | four-way | six-way equal | five-way |
-|---|---:|---:|---:|---:|
-| clean | 48.92 | 47.96 | 47.79 | 48.20 |
-| deg1 colour cast + low contrast | 42.22 | 48.09 | 48.17 | 48.38 |
-| deg2 blur + light haze | 46.57 | 48.29 | 48.13 | 48.42 |
-| deg3 composite | 36.39 | 48.05 | 47.60 | 47.93 |
-| deg3s unseen severe composite | 21.31 | 42.46 | 42.42 | 42.97 |
-| deg4g green cast | 47.75 | 47.05 | 48.11 | 47.67 |
-| deg5m blur + low light | 45.20 | 45.18 | 47.10 | 47.21 |
-| deg5b motion blur only | 45.74 | 44.96 | 46.68 | 47.12 |
-| deg5l dimming only | 48.71 | 48.08 | 48.11 | 48.34 |
-| **nine-condition mean** | 42.53 | 46.68 | 47.12 | **47.36** |
+Three scales, three seeds (test 499, mAP50-95 %; ± is the sample sd over three seeds; Δ is the same-seed paired difference, pp; per-condition numbers in Tables 4.15-12 to 4.15-16 of the manuscript):
 
-Paired gains of the five-way recipe vs same-seed raw (2-seed mean, pp):
+| Detector | Recipe | clean (mean ± sd) | Δclean (mean ± sd) | 9-cond mean ± sd | Δ9-cond (mean) |
+|---|---|---:|---:|---:|---:|
+| YOLOv8n | raw | 48.9138 ± 0.2288 | — | 42.5592 ± 0.0635 | — |
+| YOLOv8n | four-way | 48.1409 ± 0.3170 | −0.7730 ± 0.3821 | 46.8282 ± 0.2599 | +4.2690 |
+| YOLOv8n | five-way | 48.2433 ± 0.0833 | −0.6705 ± 0.2322 | 47.3213 ± 0.1024 | +4.7621 |
+| YOLOv8n | six-way equal | 47.9268 ± 0.2397 | −0.9870 ± 0.2873 | 47.2118 ± 0.1618 | +4.6526 |
+| YOLOv8s | raw | 50.4552 ± 0.5676 | — | 43.8213 ± 0.5837 | — |
+| YOLOv8s | four-way | 50.3544 ± 0.0934 | −0.1008 ± 0.6448 | 49.3379 ± 0.1853 | +5.5166 |
+| YOLOv8s | five-way | 50.3545 ± 0.0913 | −0.1008 ± 0.5416 | 49.5070 ± 0.0852 | +5.6856 |
+| YOLOv8s | six-way equal | 50.2330 ± 0.2833 | −0.2222 ± 0.3210 | 49.6924 ± 0.3253 | +5.8711 |
+| YOLOv8s | six-way 25/15 | 50.5593 ± 0.1126 | +0.1040 ± 0.6350 | 49.6716 ± 0.1847 | +5.8503 |
+| YOLOv8m | raw | 50.9550 ± 0.1192 | — | 44.7303 ± 0.2614 | — |
+| YOLOv8m | four-way | 51.5867 ± 0.1051 | +0.6317 ± 0.1062 | 50.1916 ± 0.0547 | +5.4613 |
+| YOLOv8m | five-way | 50.9551 ± 0.1539 | +0.0001 ± 0.1593 | 50.1027 ± 0.0974 | +5.3724 |
+| YOLOv8m | six-way equal | 51.0990 ± 0.1158 | +0.1440 ± 0.1695 | 50.4137 ± 0.0316 | +5.6834 |
 
-| Condition | raw, 2-seed mean | five-way recipe, 2-seed mean | paired gain (2-seed mean) |
-|---|---:|---:|---:|
-| clean | 48.92 | 48.20 | **−0.72** |
-| deg1 colour cast + low contrast | 42.22 | 48.38 | +6.16 |
-| deg2 blur + light haze | 46.57 | 48.42 | +1.84 |
-| deg3 composite | 36.39 | 47.93 | +11.54 |
-| deg3s unseen severe composite | 21.31 | 42.97 | **+21.66** |
-| deg5m blur + low light | 45.20 | 47.21 | +2.01 |
-| deg5b motion blur only | 45.74 | 47.12 | +1.38 |
-
-- Large robustness gains replicate on the smaller detector (+21.66 pp on unseen severe composite for five-way; +21.15 / +21.11 for four-way / six-way equal);
-- **small clean cost on YOLOv8n, consistent across all three recipes**: four-way −1.16 / −0.75 (mean −0.96), six-way equal −1.29 / −0.96 (−1.12), five-way −0.94 / −0.51 (**−0.72** pp) — 6 of 6 pairings negative and every loss exceeds the raw seed range (0.46 pp), while YOLOv8s shows no measurable cost (≤0.22 pp). "No measurable clean cost" therefore holds only on YOLOv8s;
-- **recipe ranking is identical at both seeds**: five-way 47.36 > six-way equal 47.12 > four-way 46.68 > raw 42.53 (paired nine-condition gains +4.82 / +4.59 / +4.14 pp); five-way is best on average and cheapest on clean; the "pick the family by the worst factor" rule still holds (five-way best on deg5b/deg5m +1.38 / +2.01; six-way the only recipe positive on deg4g +0.36; four-way negative on all four unseen families, −0.03 to −0.78);
-- the two omitted rows (five-way, 2-seed mean): deg4g green cast −0.07 pp, deg5l dimming only −0.37 pp (neither is in the training mix);
-- full 72 rows (8 models × 9 conditions, with a `delta_vs_same_seed_raw_pp` column): [`results/urpc2020_detection_yolov8n.csv`](results/urpc2020_detection_yolov8n.csv)
-- the same split for **YOLOv8s, five recipes × 2 seeds** (10 models × 9 conditions = 90 rows, same columns, raw data of Sec. 4.11): [`results/urpc2020_detection_yolov8s_test.csv`](results/urpc2020_detection_yolov8s_test.csv)
-- **holds on a larger detector too (YOLOv8m)**: 4 recipes (three seeds each for raw / five-way / four-way, two seeds for six-way) x 9 conditions = 99 rows (E236-E246, 11 training runs), [`results/urpc2020_detection_yolov8m_test.csv`](results/urpc2020_detection_yolov8m_test.csv). **Three-seed mean ± sd (n−1)** clean: raw 50.96 ± 0.12 (range 0.22), five-way 50.96 ± 0.15, four-way **51.59 ± 0.11** (range 0.20); nine-condition mean raw 44.73 ± 0.26 -> five-way 50.10 ± 0.10 / four-way 50.19 ± 0.05 (+5.37 / +5.46 pp). **On clean, the only replicable gain is four-way equal exposure**: paired Δclean +0.75 / +0.58 / +0.56 (3-seed mean **+0.63 ± 0.11 pp**; the smallest single gain +0.56 pp is still 2.5x the 0.22 pp raw seed range) and all 27/27 three-seed x nine-condition pairs beat the same-seed raw; five-way +0.18 / -0.05 / -0.13 (mean +0.00 ± 0.16) stays inside the noise, i.e. on m five-way neither costs nor gains on clean; six-way (2 seeds) +0.34 / +0.02 (mean +0.18). Four-way per-condition 3-seed mean: deg3s +24.39 ± 0.08, deg3 +11.46 ± 0.65, deg1 +6.83 ± 0.61, deg2 +2.88 ± 0.49, deg5m +1.02 ± 0.44, deg5l +0.81 ± 0.29, deg5b +0.66 ± 0.26, deg4g +0.47 ± 0.30. Ordering of the clean effect across scales depends on the recipe: n -0.72 / -0.96 / -1.12 pp (replicable cost), s +0.16 / +0.19 / -0.14, m five-way +0.00 / four-way +0.63 / six-way +0.18, so the same capacity step cannot be extrapolated as 'larger model, smaller cost'
+- **Large robustness gains replicate across every scale, recipe and seed**: 9-condition-mean gains +4.27 to +5.87 pp (n +4.27–+4.76, s +5.52–+5.87, m +5.37–+5.68); on the unseen severe composite deg3s the paired gains are +24 to +25 pp (all nine s-side single-seed values above +23.2 pp); on s the three-seed means on deg1/deg2/deg3 are +6.37–+6.61 / +2.75–+2.96 / +12.73–+12.84 pp.
+- **The repeatable clean cost lives only on the smallest detector, YOLOv8n**: 9/9 recipe × seed pairings negative (−0.40 to −1.29 pp); three-seed means four-way −0.7730 ± 0.3821, five-way −0.6705 ± 0.2322, six-way equal −0.9870 ± 0.2873 pp.
+- **On YOLOv8s there is neither a measurable clean cost nor a measurable gain**: all four recipe means sit within ±0.25 pp (−0.2222 to +0.1040 pp) and change sign across seeds (negative at seed 0 and 2, positive at seed 1); raw's own three-seed range is 1.1010 pp (sd 0.5676), the largest seed noise of the three scales, so single-seed Δ of ±0.5 pp on s cannot be read on its own.
+- **On YOLOv8m only four-way holds a positive clean margin over three seeds** (+0.6317 ± 0.1062 pp, 27/27 pairings positive); five-way +0.0001 ± 0.1593 and six-way equal +0.1440 ± 0.1695 pp remain inside noise.
+- **The capacity ladder is directional only**: three-seed Δclean four-way −0.77 (n) → −0.10 (s) → +0.63 (m), five-way −0.67 → −0.10 → +0.00, six-way equal −0.99 → −0.22 → +0.14 — all three rise with scale, but the s sd (0.54–0.64 pp) is far larger than the steps (0.1–0.2 pp), so "larger capacity, smaller cost" cannot be tested on s.
+- **Pick the family by the worst failure mode** replicates at three scales and three seeds: five-way is highest on deg5b/deg5m (s-side three-seed means +2.16 / +2.57 pp), deg4g is the only untrained family positive on all three seeds and only for the two six-way recipes (s: uniform +0.92 ± 0.23, 25/15 +1.07 ± 0.28 pp), and four-way sits near zero on the four untrained families (negative at seed 2 on s for three of them).
+- Full data: [`results/urpc2020_detection_yolov8n.csv`](results/urpc2020_detection_yolov8n.csv) (12 models × 9 conditions = 108 rows), [`results/urpc2020_detection_yolov8s_test.csv`](results/urpc2020_detection_yolov8s_test.csv) (15 models × 9 conditions = 135 rows), [`results/urpc2020_detection_yolov8m_test.csv`](results/urpc2020_detection_yolov8m_test.csv) (12 models × 9 conditions = 108 rows), all with a `delta_vs_same_seed_raw_pp` column; 39 training runs in total, the remaining six (six-way 25/15 on m and n) in progress.
 
 **What the eight synthetic degradations look like** (same URPC2020 held-out test image 000095; subtitles give YOLOv8n-raw mAP50-95):
 
