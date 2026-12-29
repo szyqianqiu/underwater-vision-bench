@@ -2,7 +2,7 @@
 
 A small, dependency-light benchmark kit for **underwater image enhancement and its downstream detection**.
 
-- **4 metrics**: PSNR, SSIM (full-reference) + UIQM, UCIQE (no-reference), unit-tested against the official implementations.
+- **4 core metrics**: PSNR, SSIM (full-reference) + UIQM, UCIQE (no-reference), unit-tested against the official implementations; optional **3 extra no-reference metrics** (NIQE / BRISQUE / MUSIQ via pyiqa).
 - **4 training-free baselines**: identity / CLAHE / UWB / UDCP — one command over the full UIEB (890 pairs).
 - **Reference numbers**: enhancement baselines + a detection table under two protocols (A/B), so numbers can be compared across papers and blog posts.
 
@@ -69,6 +69,22 @@ Ranks of the same 10 methods on the same 890 images under 7 rulers (PSNR/SSIM/UI
 | UDCP | 0.6527 (−23.9%) | 0.8399 (−2.1%) |
 
 **Takeaway**: under Protocol B every enhancement hurts detection (up to −41 points) because of the domain shift; under Protocol A the loss is mostly recovered (UWB is within the seed noise band). Fine-tuning the enhancer through a frozen detector brings FUnIE-GAN back to 0.8455, still below the raw 0.8576.
+
+**Extension: does degradation-augmented training still work on the smaller YOLOv8n?** (2 seeds each, 499 held-out test images; training mixes clean 25% + deg1/deg2/deg3/deg5b 18.75% each, 50 epochs from COCO)
+
+| Condition | raw, 2-seed mean | five-way recipe, 2-seed mean | paired gain (2-seed mean) |
+|---|---:|---:|---:|
+| clean | 48.92 | 48.20 | **−0.72** |
+| deg1 colour cast + low contrast | 42.22 | 48.38 | +6.16 |
+| deg2 blur + light haze | 46.57 | 48.42 | +1.84 |
+| deg3 composite | 36.39 | 47.93 | +11.54 |
+| deg3s unseen severe composite | 21.31 | 42.97 | **+21.66** |
+| deg5m blur + low light | 45.20 | 47.21 | +2.01 |
+| deg5b motion blur only | 45.74 | 47.12 | +1.38 |
+
+- Large robustness gains replicate on the smaller detector (+21.66 pp on unseen severe composite);
+- but the clean accuracy pays a small cost on YOLOv8n: −0.94 / −0.51 pp per seed, mean −0.72 pp (≈1.6× the raw seed range of 0.46 pp), while YOLOv8s shows no measurable cost (≤0.22 pp);
+- full 54 rows (6 models × 9 conditions): [`results/urpc2020_detection_yolov8n.csv`](results/urpc2020_detection_yolov8n.csv)
 
 ### Qualitative comparison & demo
 

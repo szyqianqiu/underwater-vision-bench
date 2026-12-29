@@ -1,6 +1,6 @@
 # underwater-vision-bench
 
-> 一个轻量的水下图像增强 / 检测评测工具箱：**四个指标**（PSNR、SSIM、UIQM、UCIQE）+ **四个无权重传统基线** + **一份可以直接对表的基线数字**。
+> 一个轻量的水下图像增强 / 检测评测工具箱：**四个核心指标**（PSNR、SSIM、UIQM、UCIQE，另附可选的 NIQE / BRISQUE / MUSIQ 无参考指标）+ **四个无权重传统基线** + **一份可以直接对表的基线数字**。
 > 不需要深度学习框架也能跑；指标与官方实现逐张对拍过（`pytest` 8 项全过）。
 
 ---
@@ -84,6 +84,24 @@
 
 > 完整表：[`results/urpc2020_detection_yolov8s.csv`](results/urpc2020_detection_yolov8s.csv)；协议定义见 [`docs/protocol.md`](docs/protocol.md)
 
+**延伸：把检测器换成小一号的 YOLOv8n、训练时掺退化图，结论还成立吗？**（YOLOv8n，2 个种子，独立测试 499 张）
+
+另一条被我们测过的路不是「先增强再检测」，而是「训练检测器时就把退化图掺进去」（clean 25% + deg1/deg2/deg3/deg5b 各 18.75%，50 epoch 从 COCO 重训）：
+
+| 条件 | raw 两种子均值 | 五类配方 两种子均值 | 配对增益（两种子平均） |
+|---|---:|---:|---:|
+| clean | 48.92 | 48.20 | **−0.72** |
+| deg1 偏色+低对比 | 42.22 | 48.38 | +6.16 |
+| deg2 模糊+轻雾 | 46.57 | 48.42 | +1.84 |
+| deg3 复合 | 36.39 | 47.93 | +11.54 |
+| deg3s 没见过更强的复合 | 21.31 | 42.97 | **+21.66** |
+| deg5m 模糊+低照度 | 45.20 | 47.21 | +2.01 |
+| deg5b 只运动模糊 | 45.74 | 47.12 | +1.38 |
+
+- **退化鲁棒性大幅提升**，在没见过的强复合退化上两种子平均 +21.66 pp；
+- **小模型上干净图有小代价**：−0.94 / −0.51 pp（两 seed），均值 −0.72 pp，约为 raw 自身种子极差（0.46 pp）的 1.6 倍——大模型 YOLOv8s 上则测不出（≤0.22 pp）；
+- 完整 54 行（6 模型 × 9 条件）：[`results/urpc2020_detection_yolov8n.csv`](results/urpc2020_detection_yolov8n.csv)
+
 ### 2.3 演示视频（30 秒）
 
 [`demo/underwater_demo.mp4`](demo/underwater_demo.mp4) —— 同一个 YOLOv8s 检测器，左边原图、右边 CLAHE 增强，逐张对比检出框数量。
@@ -145,17 +163,22 @@ underwater-vision-bench/
 │   └── reference_impl.py
 ├── results/
 │   ├── uieb_enhancement_full890.csv
+│   ├── uieb_noref_full890.csv       # NIQE / BRISQUE / MUSIQ 全量 890
 │   ├── urpc2020_detection_yolov8s.csv
+│   ├── urpc2020_detection_yolov8n.csv  # 退化增强训练 × YOLOv8n（2 seed）
 │   ├── onnx_latency_yolov8s.csv
 │   └── verify_identity_full890.csv
 ├── demo/
 │   ├── demo.py               # 生成端到端演示视频（需 ultralytics）
 │   └── underwater_demo.mp4   # 30 秒对比视频
 ├── tools/
-│   └── onnx_latency.py       # ONNX 单张延迟测速（onnxruntime）
+│   ├── onnx_latency.py       # ONNX 单张延迟测速（onnxruntime）
+│   └── eval_noref.py         # 可选：NIQE / BRISQUE / MUSIQ（需 pyiqa）
 ├── docs/
 │   ├── protocol.md           # 指标口径 · 数据集划分 · 协议 A/B 定义 · 局限
-│   └── figs/qual_compare_uieb.png
+│   └── figs/
+│       ├── qual_compare_uieb.png
+│       └── noref_rank_flip_uieb890.png  # 7 把尺子名次热图
 ```
 
 ---

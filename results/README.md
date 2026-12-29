@@ -9,6 +9,7 @@
 |---|---|
 | `uieb_enhancement_full890.csv` | 9 个增强方法在 UIEB 890 对上的 PSNR / SSIM / UIQM / UCIQE / 延迟 |
 | `urpc2020_detection_yolov8s.csv` | 增强 → 检测（YOLOv8s）两套协议的 mAP 对比，含种子噪声对照 |
+| `urpc2020_detection_yolov8n.csv` | 退化增强训练跨检测器复验（YOLOv8n，6 个模型 × 9 个 held-out 测试条件 = 54 行，含两 seed；`delta_vs_same_seed_raw_pp` 为相对同种子 raw 的 mAP50-95 绝对差 pp） |
 | `verify_identity_full890.csv` / `.json` | identity 基线重跑产物，用于校验本仓库代码与上表一致（PSNR 17.356 / SSIM 0.7676 / UIQM 2.359 / UCIQE 0.5435） |
 | `onnx_latency_yolov8s.csv` | 导出 ONNX（opset 17，fp32，42.7 MB）在 onnxruntime CPU 上的单张延迟（中位 26.5 ms，37.7 FPS） |
 | `uieb_noref_full890.csv` | 10 组输入（9 方法 + 原图）的额外无参考指标 NIQE / BRISQUE / MUSIQ（pyiqa 0.1.17，全量 890 张均值）+ 原 4 指标并列；NIQE/BRISQUE 越低越好，MUSIQ 越高越好 |
@@ -17,4 +18,4 @@
 
 - `note` 列里标了 `POSSIBLY TRAINED ON UIEB` 的方法只能当上限估计，不能当公平对比；
 - 延迟是参考机单次测量，不是严格 benchmark；
-- 检测结果目前只有单种子（seed=0），另跑了 seed=1 复核 raw（0.8575），种子噪声带 ≤ 0.1pp。
+- 检测结果目前只有单种子（seed=0），另跑了 seed=1 复核 raw（0.8575），种子噪声带 ≤ 0.1pp；`urpc2020_detection_yolov8n.csv` 里的 YOLOv8n 退化增强训练实验有 2 个 seed，极差见逐行原始值（raw clean 0.46 pp、五类 clean 0.03 pp）。
