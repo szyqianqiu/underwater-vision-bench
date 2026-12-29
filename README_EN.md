@@ -70,7 +70,24 @@ Ranks of the same 10 methods on the same 890 images under 7 rulers (PSNR/SSIM/UI
 
 **Takeaway**: under Protocol B every enhancement hurts detection (up to −41 points) because of the domain shift; under Protocol A the loss is mostly recovered (UWB is within the seed noise band). Fine-tuning the enhancer through a frozen detector brings FUnIE-GAN back to 0.8455, still below the raw 0.8576.
 
-**Extension: does degradation-augmented training still work on the smaller YOLOv8n?** (2 seeds each, 499 held-out test images; training mixes clean 25% + deg1/deg2/deg3/deg5b 18.75% each, 50 epochs from COCO)
+**Extension: does degradation-augmented training still work on the smaller YOLOv8n?** (four recipes × 2 seeds each, 499 held-out test images; 50 epochs from COCO, best epoch on the original 555 clean val; four-way = clean/deg1/deg2/deg3 25% each, six-way equal = clean/deg1/deg2/deg3/deg4g/deg5m 1/6 each, five-way = clean 25% + deg1/deg2/deg3/deg5b 18.75% each)
+
+Nine-condition means (test 499, mAP50-95 %, 2-seed mean; ranges in the CSV):
+
+| Condition | raw | four-way | six-way equal | five-way |
+|---|---:|---:|---:|---:|
+| clean | 48.92 | 47.96 | 47.79 | 48.20 |
+| deg1 colour cast + low contrast | 42.22 | 48.09 | 48.17 | 48.38 |
+| deg2 blur + light haze | 46.57 | 48.29 | 48.13 | 48.42 |
+| deg3 composite | 36.39 | 48.05 | 47.60 | 47.93 |
+| deg3s unseen severe composite | 21.31 | 42.46 | 42.42 | 42.97 |
+| deg4g green cast | 47.75 | 47.05 | 48.11 | 47.67 |
+| deg5m blur + low light | 45.20 | 45.18 | 47.10 | 47.21 |
+| deg5b motion blur only | 45.74 | 44.96 | 46.68 | 47.12 |
+| deg5l dimming only | 48.71 | 48.08 | 48.11 | 48.34 |
+| **nine-condition mean** | 42.53 | 46.68 | 47.12 | **47.36** |
+
+Paired gains of the five-way recipe vs same-seed raw (2-seed mean, pp):
 
 | Condition | raw, 2-seed mean | five-way recipe, 2-seed mean | paired gain (2-seed mean) |
 |---|---:|---:|---:|
@@ -82,10 +99,11 @@ Ranks of the same 10 methods on the same 890 images under 7 rulers (PSNR/SSIM/UI
 | deg5m blur + low light | 45.20 | 47.21 | +2.01 |
 | deg5b motion blur only | 45.74 | 47.12 | +1.38 |
 
-- Large robustness gains replicate on the smaller detector (+21.66 pp on unseen severe composite);
-- but the clean accuracy pays a small cost on YOLOv8n: −0.94 / −0.51 pp per seed, mean −0.72 pp (≈1.6× the raw seed range of 0.46 pp), while YOLOv8s shows no measurable cost (≤0.22 pp);
-- the two omitted rows (two-seed mean paired gains): deg4g green cast −0.07 pp, deg5l dimming only −0.37 pp (neither is in the training mix);
-- full 54 rows (6 models × 9 conditions): [`results/urpc2020_detection_yolov8n.csv`](results/urpc2020_detection_yolov8n.csv)
+- Large robustness gains replicate on the smaller detector (+21.66 pp on unseen severe composite for five-way; +21.15 / +21.11 for four-way / six-way equal);
+- **small clean cost on YOLOv8n, consistent across all three recipes**: four-way −1.16 / −0.75 (mean −0.96), six-way equal −1.29 / −0.96 (−1.12), five-way −0.94 / −0.51 (**−0.72** pp) — 6 of 6 pairings negative and every loss exceeds the raw seed range (0.46 pp), while YOLOv8s shows no measurable cost (≤0.22 pp). "No measurable clean cost" therefore holds only on YOLOv8s;
+- **recipe ranking is identical at both seeds**: five-way 47.36 > six-way equal 47.12 > four-way 46.68 > raw 42.53 (paired nine-condition gains +4.82 / +4.59 / +4.14 pp); five-way is best on average and cheapest on clean; the "pick the family by the worst factor" rule still holds (five-way best on deg5b/deg5m +1.38 / +2.01; six-way the only recipe positive on deg4g +0.36; four-way negative on all four unseen families, −0.03 to −0.78);
+- the two omitted rows (five-way, 2-seed mean): deg4g green cast −0.07 pp, deg5l dimming only −0.37 pp (neither is in the training mix);
+- full 72 rows (8 models × 9 conditions, with a `delta_vs_same_seed_raw_pp` column): [`results/urpc2020_detection_yolov8n.csv`](results/urpc2020_detection_yolov8n.csv)
 
 ### Qualitative comparison & demo
 
