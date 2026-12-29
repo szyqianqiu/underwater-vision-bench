@@ -121,7 +121,7 @@
 - 上表未列的两项（五类，2 seed 均值）：deg4g 绿偏 −0.07 pp、deg5l 只降亮度 −0.37 pp（都没训练这两种）；
 - 完整 72 行（8 模型 × 9 条件，含 `delta_vs_same_seed_raw_pp` 列）：[`results/urpc2020_detection_yolov8n.csv`](results/urpc2020_detection_yolov8n.csv)
 - 同切分的 **YOLOv8s 五配方 × 2 seed 测试集表**（10 模型 × 9 条件 = 90 行，含 `delta_vs_same_seed_raw_pp` 列，论文 §4.11 的原始数据）：[`results/urpc2020_detection_yolov8s_test.csv`](results/urpc2020_detection_yolov8s_test.csv)
-- **换大模型（YOLOv8m）也成立**：4 配方 × 2 seed × 9 条件 = 72 行（E236–E243，8 次训练），[`results/urpc2020_detection_yolov8m_test.csv`](results/urpc2020_detection_yolov8m_test.csv)。**四配方全部两种子**（原图 50.98；五类 51.04；四类 51.65；六类 51.16，均为 2-seed 均值）：九项均值 44.62 → 50.16 / 50.20 / 50.43（五类 / 四类 / 六类，+5.53 / +5.58 / +5.81 pp，三者在 0.27 pp 内并列），八退化均值 +6.22 / +6.19 / +6.51 pp。**clean 上唯一可重复的增益是四类等概率**：+0.75 / +0.58（2-seed 均值 **+0.67 pp**，两种子都超 0.22 pp 的原图种子极差 2.5 倍以上）；五类 +0.18 / −0.05（均值 +0.06）与六类 +0.34 / +0.02（均值 +0.18）都落在噪声内——m 上五类、六类既无代价也无收益。六类逐条件 2-seed 均值：deg3s +24.53、deg3 +11.57、deg1 +6.81、deg2 +2.79、deg5m +2.51、deg5b +1.96、deg4g +1.33、deg5l +0.58。三规模 clean 代价随配方排序：n 上三配方 −0.72 / −0.96 / −1.12 pp（可重复代价）；s 上 +0.16 / +0.19 / −0.14；m 上 +0.06 / +0.67 / +0.18——**同一容量台阶对 clean 的作用依赖配方，不能外推成「模型越大代价越小」**
+- **换大模型（YOLOv8m）也成立**：4 配方（原图 / 五类 / 四类各 3 seed，六类 2 seed）× 9 条件 = 99 行（E236–E246，11 次训练），[`results/urpc2020_detection_yolov8m_test.csv`](results/urpc2020_detection_yolov8m_test.csv)。**三种子（均值 ± 样本标准差）**：clean 原图 50.96 ± 0.12（极差 0.22）、五类 50.96 ± 0.15、四类 **51.59 ± 0.11**（极差 0.20）；九项均值 原图 44.73 ± 0.26 → 五类 50.10 ± 0.10 / 四类 50.19 ± 0.05（+5.37 / +5.46 pp）。**clean 上唯一可重复的增益是四类等概率**：配对 Δclean +0.75 / +0.58 / +0.56（3-seed 均值 **+0.63 ± 0.11 pp**，最小单次 +0.56 pp 仍超原图三种子极差 0.22 pp 的 2.5 倍），且三种子 × 九条件 27/27 配对全部优于同种子原图；五类 +0.18 / −0.05 / −0.13（均值 +0.00 ± 0.16）落在噪声内——m 上五类既无代价也无收益；六类（2 seed）+0.34 / +0.02（均值 +0.18）。四类逐条件 3-seed 均值：deg3s +24.39 ± 0.08、deg3 +11.46 ± 0.65、deg1 +6.83 ± 0.61、deg2 +2.88 ± 0.49、deg5m +1.02 ± 0.44、deg5l +0.81 ± 0.29、deg5b +0.66 ± 0.26、deg4g +0.47 ± 0.30。三规模 clean 效果随配方排序：n 上三配方 −0.72 / −0.96 / −1.12 pp（可重复代价）；s 上 +0.16 / +0.19 / −0.14；m 上 五类 +0.00 / 四类 +0.63 / 六类 +0.18——**同一容量台阶对 clean 的作用依赖配方，不能外推成「模型越大代价越小」**
 
 **八种合成退化长什么样**（URPC2020 独立测试集同一张样例 000095；副标题为 YOLOv8n-raw 在该条件下的 mAP50-95）：
 
@@ -194,7 +194,7 @@ underwater-vision-bench/
 │   ├── urpc2020_detection_yolov8s.csv
 │   ├── urpc2020_detection_yolov8s_test.csv  # 退化增强训练 × YOLOv8s 测试集（5 配方 × 2 seed，90 行）
 │   ├── urpc2020_detection_yolov8n.csv  # 退化增强训练 × YOLOv8n（2 seed）
-│   ├── urpc2020_detection_yolov8m_test.csv  # 退化增强训练 × YOLOv8m 测试集（四配方各 2 seed，72 行）
+│   ├── urpc2020_detection_yolov8m_test.csv  # 退化增强训练 × YOLOv8m 测试集（原图/五类/四类各 3 seed，六类 2 seed，99 行）
 │   ├── onnx_latency_yolov8s.csv
 │   └── verify_identity_full890.csv
 ├── demo/
