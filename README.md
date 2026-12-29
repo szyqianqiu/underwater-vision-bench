@@ -121,6 +121,12 @@
 - 上表未列的两项（五类，2 seed 均值）：deg4g 绿偏 −0.07 pp、deg5l 只降亮度 −0.37 pp（都没训练这两种）；
 - 完整 72 行（8 模型 × 9 条件，含 `delta_vs_same_seed_raw_pp` 列）：[`results/urpc2020_detection_yolov8n.csv`](results/urpc2020_detection_yolov8n.csv)
 
+**八种合成退化长什么样**（URPC2020 独立测试集同一张样例 000095；副标题为 YOLOv8n-raw 在该条件下的 mAP50-95）：
+
+![synthetic degradation samples](docs/figs/degrade_samples_urpc2020.png)
+
+原图 49.1 → deg1 偏色低对比 42.9 / deg2 模糊轻雾 46.8 / deg3 复合 36.5 / deg3s 更强复合 19.9 / deg4g 绿偏 47.8 / deg5m 运动模糊+低照度 45.4 / deg5b 只运动模糊 45.9 / deg5l 只降亮度 48.9——**伤检测的主因是复合退化与运动模糊，单纯偏色或降亮度几乎不掉**，这也是「按最痛因子选族」的依据。
+
 ### 2.3 演示视频（30 秒）
 
 [`demo/underwater_demo.mp4`](demo/underwater_demo.mp4) —— 同一个 YOLOv8s 检测器，左边原图、右边 CLAHE 增强，逐张对比检出框数量。

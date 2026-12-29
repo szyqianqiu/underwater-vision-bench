@@ -105,6 +105,12 @@ Paired gains of the five-way recipe vs same-seed raw (2-seed mean, pp):
 - the two omitted rows (five-way, 2-seed mean): deg4g green cast −0.07 pp, deg5l dimming only −0.37 pp (neither is in the training mix);
 - full 72 rows (8 models × 9 conditions, with a `delta_vs_same_seed_raw_pp` column): [`results/urpc2020_detection_yolov8n.csv`](results/urpc2020_detection_yolov8n.csv)
 
+**What the eight synthetic degradations look like** (same URPC2020 held-out test image 000095; subtitles give YOLOv8n-raw mAP50-95):
+
+![synthetic degradation samples](docs/figs/degrade_samples_urpc2020.png)
+
+Raw 49.1 → deg1 colour cast/low contrast 42.9, deg2 blur/light haze 46.8, deg3 composite 36.5, deg3s severe composite 19.9, deg4g green cast 47.8, deg5m motion blur + low light 45.4, deg5b motion blur only 45.9, deg5l dimming only 48.9: composite degradation and motion blur dominate the drop, while colour cast or dimming alone cost little.
+
 ### Qualitative comparison & demo
 
 ![qualitative comparison on UIEB](docs/figs/qual_compare_uieb.png)
