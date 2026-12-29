@@ -84,6 +84,7 @@ Ranks of the same 10 methods on the same 890 images under 7 rulers (PSNR/SSIM/UI
 
 - Large robustness gains replicate on the smaller detector (+21.66 pp on unseen severe composite);
 - but the clean accuracy pays a small cost on YOLOv8n: −0.94 / −0.51 pp per seed, mean −0.72 pp (≈1.6× the raw seed range of 0.46 pp), while YOLOv8s shows no measurable cost (≤0.22 pp);
+- the two omitted rows (two-seed mean paired gains): deg4g green cast −0.07 pp, deg5l dimming only −0.37 pp (neither is in the training mix);
 - full 54 rows (6 models × 9 conditions): [`results/urpc2020_detection_yolov8n.csv`](results/urpc2020_detection_yolov8n.csv)
 
 ### Qualitative comparison & demo
