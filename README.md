@@ -121,6 +121,7 @@
 - 上表未列的两项（五类，2 seed 均值）：deg4g 绿偏 −0.07 pp、deg5l 只降亮度 −0.37 pp（都没训练这两种）；
 - 完整 72 行（8 模型 × 9 条件，含 `delta_vs_same_seed_raw_pp` 列）：[`results/urpc2020_detection_yolov8n.csv`](results/urpc2020_detection_yolov8n.csv)
 - 同切分的 **YOLOv8s 五配方 × 2 seed 测试集表**（10 模型 × 9 条件 = 90 行，含 `delta_vs_same_seed_raw_pp` 列，论文 §4.11 的原始数据）：[`results/urpc2020_detection_yolov8s_test.csv`](results/urpc2020_detection_yolov8s_test.csv)
+- **换大模型（YOLOv8m，1 seed）也成立**：原图 vs 五类 各 9 条件 = 18 行，[`results/urpc2020_detection_yolov8m_test.csv`](results/urpc2020_detection_yolov8m_test.csv)。五类在 deg3s 上 +24.38 pp（n +21.66 / s +24.25，三规模同量级），clean 上 +0.18 pp（单 seed，无种子误差带，不等同「无代价」），deg3 +11.82 pp
 
 **八种合成退化长什么样**（URPC2020 独立测试集同一张样例 000095；副标题为 YOLOv8n-raw 在该条件下的 mAP50-95）：
 
@@ -193,6 +194,7 @@ underwater-vision-bench/
 │   ├── urpc2020_detection_yolov8s.csv
 │   ├── urpc2020_detection_yolov8s_test.csv  # 退化增强训练 × YOLOv8s 测试集（5 配方 × 2 seed，90 行）
 │   ├── urpc2020_detection_yolov8n.csv  # 退化增强训练 × YOLOv8n（2 seed）
+│   ├── urpc2020_detection_yolov8m_test.csv  # 退化增强训练 × YOLOv8m 测试集（原图/五类，1 seed，18 行）
 │   ├── onnx_latency_yolov8s.csv
 │   └── verify_identity_full890.csv
 ├── demo/
