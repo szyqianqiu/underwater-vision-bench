@@ -20,4 +20,4 @@
 
 - `note` 列里标了 `POSSIBLY TRAINED ON UIEB` 的方法只能当上限估计，不能当公平对比；
 - 延迟是参考机单次测量，不是严格 benchmark；
-- `urpc2020_detection_yolov8m_test.csv`：四配方各 2 个 seed（8 次运行）。raw clean 50.87 / 51.09 → 极差 0.22 pp；五类 51.05 / 51.04（Δclean +0.18 / −0.05，均值 +0.06，极差 0.0055）；四类 51.62 / 51.67（+0.75 / +0.58，均值 +0.67，9 条件两种子同号 9/9），极差 0.047；六类 51.21 / 51.11（+0.34 / +0.02，均值 +0.18），极差 0.09。四个升级 cell 的 clean 极差都在 0.01–0.09 pp，远小于原图 0.22 pp。早期 s 侧单 seed 表另有 seed=1 复核 raw（0.8575）；`urpc2020_detection_yolov8n.csv` 四配方各 2 seed（raw clean 极差 0.46、四类 0.05、六类等概率 0.13、五类 0.03）；`urpc2020_detection_yolov8s_test.csv` 5 配方各 2 seed（raw clean 极差 0.79）。
+- `urpc2020_detection_yolov8m_test.csv`：四配方各 2 个 seed（8 次运行）。raw clean 50.87 / 51.09 → 极差 0.22 pp；五类 51.05 / 51.04（Δclean +0.18 / −0.05，均值 +0.06，极差 0.0055）；四类 51.62 / 51.67（+0.75 / +0.58，均值 +0.67，9 条件两种子同号 9/9），极差 0.047；六类 51.21 / 51.11（+0.34 / +0.02，均值 +0.18），极差 0.09。三个增强配方的 clean 极差在 0.006–0.09 pp，都远小于原图 0.22 pp。早期 s 侧单 seed 表另有 seed=1 复核 raw（0.8575）；`urpc2020_detection_yolov8n.csv` 四配方各 2 seed（raw clean 极差 0.46、四类 0.05、六类等概率 0.13、五类 0.03）；`urpc2020_detection_yolov8s_test.csv` 5 配方各 2 seed（raw clean 极差 0.79）。
