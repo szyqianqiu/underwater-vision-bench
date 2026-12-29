@@ -104,6 +104,7 @@ Paired gains of the five-way recipe vs same-seed raw (2-seed mean, pp):
 - **recipe ranking is identical at both seeds**: five-way 47.36 > six-way equal 47.12 > four-way 46.68 > raw 42.53 (paired nine-condition gains +4.82 / +4.59 / +4.14 pp); five-way is best on average and cheapest on clean; the "pick the family by the worst factor" rule still holds (five-way best on deg5b/deg5m +1.38 / +2.01; six-way the only recipe positive on deg4g +0.36; four-way negative on all four unseen families, −0.03 to −0.78);
 - the two omitted rows (five-way, 2-seed mean): deg4g green cast −0.07 pp, deg5l dimming only −0.37 pp (neither is in the training mix);
 - full 72 rows (8 models × 9 conditions, with a `delta_vs_same_seed_raw_pp` column): [`results/urpc2020_detection_yolov8n.csv`](results/urpc2020_detection_yolov8n.csv)
+- the same split for **YOLOv8s, five recipes × 2 seeds** (10 models × 9 conditions = 90 rows, same columns, raw data of Sec. 4.11): [`results/urpc2020_detection_yolov8s_test.csv`](results/urpc2020_detection_yolov8s_test.csv)
 
 **What the eight synthetic degradations look like** (same URPC2020 held-out test image 000095; subtitles give YOLOv8n-raw mAP50-95):
 

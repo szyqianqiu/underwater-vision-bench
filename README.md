@@ -120,6 +120,7 @@
 - **配方排名两种子同序**：五类 47.36 > 六类等概率 47.12 > 四类 46.68 > 原图 42.53（配对九项均值增益 +4.82 / +4.59 / +4.14 pp），五类平均最优且 clean 代价最小；**按最痛因子选族**仍成立——五类在 deg5b/deg5m 最高（+1.38 / +2.01）、六类是唯一 deg4g 为正的配方（+0.36）、四类在四个未训练族全为小负（−0.03 ~ −0.78）；
 - 上表未列的两项（五类，2 seed 均值）：deg4g 绿偏 −0.07 pp、deg5l 只降亮度 −0.37 pp（都没训练这两种）；
 - 完整 72 行（8 模型 × 9 条件，含 `delta_vs_same_seed_raw_pp` 列）：[`results/urpc2020_detection_yolov8n.csv`](results/urpc2020_detection_yolov8n.csv)
+- 同切分的 **YOLOv8s 五配方 × 2 seed 测试集表**（10 模型 × 9 条件 = 90 行，含 `delta_vs_same_seed_raw_pp` 列，论文 §4.11 的原始数据）：[`results/urpc2020_detection_yolov8s_test.csv`](results/urpc2020_detection_yolov8s_test.csv)
 
 **八种合成退化长什么样**（URPC2020 独立测试集同一张样例 000095；副标题为 YOLOv8n-raw 在该条件下的 mAP50-95）：
 
@@ -190,6 +191,7 @@ underwater-vision-bench/
 │   ├── uieb_enhancement_full890.csv
 │   ├── uieb_noref_full890.csv       # NIQE / BRISQUE / MUSIQ 全量 890
 │   ├── urpc2020_detection_yolov8s.csv
+│   ├── urpc2020_detection_yolov8s_test.csv  # 退化增强训练 × YOLOv8s 测试集（5 配方 × 2 seed，90 行）
 │   ├── urpc2020_detection_yolov8n.csv  # 退化增强训练 × YOLOv8n（2 seed）
 │   ├── onnx_latency_yolov8s.csv
 │   └── verify_identity_full890.csv

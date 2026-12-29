@@ -10,6 +10,7 @@
 | `uieb_enhancement_full890.csv` | 9 个增强方法在 UIEB 890 对上的 PSNR / SSIM / UIQM / UCIQE / 延迟 |
 | `urpc2020_detection_yolov8s.csv` | 增强 → 检测（YOLOv8s）两套协议的 mAP 对比，含种子噪声对照 |
 | `urpc2020_detection_yolov8n.csv` | 退化增强训练跨检测器复验（YOLOv8n，8 个模型 × 9 个 held-out 测试条件 = 72 行：原图/四类/六类等概率/五类 × 2 seed；`delta_vs_same_seed_raw_pp` 为 clean 上相对同种子 raw 的 mAP50-95 绝对差 pp，三配方 6/6 为负：−1.16/−0.75、−1.29/−0.96、−0.94/−0.51） |
+| `urpc2020_detection_yolov8s_test.csv` | 退化增强训练主实验（YOLOv8s，独立测试集 499 张）：5 配方（原图/四类/五类/六类 25/15/六类等概率）× 2 seed = 10 模型 × 9 条件 = **90 行**；`delta_vs_same_seed_raw_pp` 为 clean 上相对同种子 raw 的 mAP50-95 差 pp（四类 +0.19、五类 +0.16、六类 25/15 +0.33、六类等概率 −0.14，均小于 raw 自身种子差 0.79 pp） |
 | `verify_identity_full890.csv` / `.json` | identity 基线重跑产物，用于校验本仓库代码与上表一致（PSNR 17.356 / SSIM 0.7676 / UIQM 2.359 / UCIQE 0.5435） |
 | `onnx_latency_yolov8s.csv` | 导出 ONNX（opset 17，fp32，42.7 MB）在 onnxruntime CPU 上的单张延迟（中位 26.5 ms，37.7 FPS） |
 | `uieb_noref_full890.csv` | 10 组输入（9 方法 + 原图）的额外无参考指标 NIQE / BRISQUE / MUSIQ（pyiqa 0.1.17，全量 890 张均值）+ 原 4 指标并列；NIQE/BRISQUE 越低越好，MUSIQ 越高越好 |
