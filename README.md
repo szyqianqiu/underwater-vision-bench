@@ -184,7 +184,7 @@ underwater-vision-bench/
 │   ├── uieb_noref_full890.csv       # NIQE / BRISQUE / MUSIQ 全量 890
 │   ├── urpc2020_detection_yolov8s.csv
 │   ├── urpc2020_detection_yolov8s_test.csv  # 退化增强训练 × YOLOv8s 测试集（5 配方 × 3 seed，135 行）
-│   ├── urpc2020_detection_yolov8n.csv  # 退化增强训练 × YOLOv8n（2 seed）
+│   ├── urpc2020_detection_yolov8n.csv  # 退化增强训练 × YOLOv8n（4 配方 × 3 seed，108 行）
 │   ├── urpc2020_detection_yolov8m_test.csv  # 退化增强训练 × YOLOv8m 测试集（4 配方 × 3 seed，108 行）
 │   ├── onnx_latency_yolov8s.csv
 │   └── verify_identity_full890.csv
@@ -230,7 +230,7 @@ underwater-vision-bench/
 ## 7. 已知局限 / 下一步
 
 - [ ] UIEB 官方 split（712/89/89）尚未接入，目前是全量 890 对平均
-- [ ] 检测缺置信区间：n/m 各 4 配方、s 侧 5 配方均已 2 seed（m 各 cell clean 极差 0.01–0.22 pp），但只报了种子极差，没有正式置信区间（需要 ≥3 seed 或 bootstrap）
+- [ ] 检测缺置信区间：三规模三 seed 已齐（n/m 各 4 配方、s 侧 5 配方，每格 3 seed；clean 三 seed 极差 n 0.16–0.57、s 0.17–1.10、m 0.20–0.27 pp），但只报了种子极差与样本 sd（n=3），没有正式置信区间（需更多 seed 或 bootstrap）
 - [ ] 延迟是「参考机单次测量」，没做 100 次重复取分位
 - [ ] 只有增强→检测，还没接分割 / 分类下游
 - [x] ONNX 导出（opset 17）+ onnxruntime CPU 延迟已入仓（2.4 节 / `results/onnx_latency_yolov8s.csv`）
