@@ -121,7 +121,7 @@
 - 上表未列的两项（五类，2 seed 均值）：deg4g 绿偏 −0.07 pp、deg5l 只降亮度 −0.37 pp（都没训练这两种）；
 - 完整 72 行（8 模型 × 9 条件，含 `delta_vs_same_seed_raw_pp` 列）：[`results/urpc2020_detection_yolov8n.csv`](results/urpc2020_detection_yolov8n.csv)
 - 同切分的 **YOLOv8s 五配方 × 2 seed 测试集表**（10 模型 × 9 条件 = 90 行，含 `delta_vs_same_seed_raw_pp` 列，论文 §4.11 的原始数据）：[`results/urpc2020_detection_yolov8s_test.csv`](results/urpc2020_detection_yolov8s_test.csv)
-- **换大模型（YOLOv8m）也成立**：4 配方 × 9 条件 = 63 行（E236–E242），[`results/urpc2020_detection_yolov8m_test.csv`](results/urpc2020_detection_yolov8m_test.csv)。**五类两种子**（seed 0/1）：deg3s +24.19 pp（seed0 +24.38 / seed1 +23.99；n +21.66 / s +24.25，三规模同量级），deg3 +11.42 pp，九项均值 44.62→50.16（+5.53 pp）；clean 上 +0.06 pp（seed0 +0.18 / seed1 −0.05），而原图自身两种子就差 0.22 pp（50.87 / 51.09）→ **m 上五类 clean 既无代价也无收益**。**四类两种子**（E238 / E242）：clean +0.75 / +0.58（2-seed 均值 +0.67 pp），九项均值 50.25 / 50.15（+5.81 / +5.34 pp），两种子逐条件同号 9/9；六类（+0.34）仍只有 seed 0；相对原图两种子均值 50.98 则四类 +0.67 / 六类 +0.23
+- **换大模型（YOLOv8m）也成立**：4 配方 × 2 seed × 9 条件 = 72 行（E236–E243，8 次训练），[`results/urpc2020_detection_yolov8m_test.csv`](results/urpc2020_detection_yolov8m_test.csv)。**四配方全部两种子**（原图 50.98；五类 51.04；四类 51.65；六类 51.16，均为 2-seed 均值）：九项均值 44.62 → 50.16 / 50.20 / 50.43（五类 / 四类 / 六类，+5.53 / +5.58 / +5.81 pp，三者在 0.27 pp 内并列），八退化均值 +6.22 / +6.19 / +6.51 pp。**clean 上唯一可重复的增益是四类等概率**：+0.75 / +0.58（2-seed 均值 **+0.67 pp**，两种子都超 0.22 pp 的原图种子极差 2.5 倍以上）；五类 +0.18 / −0.05（均值 +0.06）与六类 +0.34 / +0.02（均值 +0.18）都落在噪声内——m 上五类、六类既无代价也无收益。六类逐条件 2-seed 均值：deg3s +24.53、deg3 +11.57、deg1 +6.81、deg2 +2.79、deg5m +2.51、deg5b +1.96、deg4g +1.33、deg5l +0.58。三规模 clean 代价随配方排序：n 上三配方 −0.72 / −0.96 / −1.12 pp（可重复代价）；s 上 +0.16 / +0.19 / −0.14；m 上 +0.06 / +0.67 / +0.18——**同一容量台阶对 clean 的作用依赖配方，不能外推成「模型越大代价越小」**
 
 **八种合成退化长什么样**（URPC2020 独立测试集同一张样例 000095；副标题为 YOLOv8n-raw 在该条件下的 mAP50-95）：
 
@@ -194,7 +194,7 @@ underwater-vision-bench/
 │   ├── urpc2020_detection_yolov8s.csv
 │   ├── urpc2020_detection_yolov8s_test.csv  # 退化增强训练 × YOLOv8s 测试集（5 配方 × 2 seed，90 行）
 │   ├── urpc2020_detection_yolov8n.csv  # 退化增强训练 × YOLOv8n（2 seed）
-│   ├── urpc2020_detection_yolov8m_test.csv  # 退化增强训练 × YOLOv8m 测试集（raw/五类/四类各 2 seed，六类 1 seed，63 行）
+│   ├── urpc2020_detection_yolov8m_test.csv  # 退化增强训练 × YOLOv8m 测试集（四配方各 2 seed，72 行）
 │   ├── onnx_latency_yolov8s.csv
 │   └── verify_identity_full890.csv
 ├── demo/
@@ -239,7 +239,7 @@ underwater-vision-bench/
 ## 7. 已知局限 / 下一步
 
 - [ ] UIEB 官方 split（712/89/89）尚未接入，目前是全量 890 对平均
-- [ ] 检测多种子覆盖不全：s/n 各配方 2 seed，YOLOv8m 的 raw/五类/四类 2 seed（原图极差 0.22 pp），m 的六类仍只有 seed 0；只有种子极差，缺统计置信区间
+- [ ] 检测缺置信区间：n/m 各 4 配方、s 侧 5 配方均已 2 seed（m 各 cell clean 极差 0.01–0.22 pp），但只报了种子极差，没有正式置信区间（需要 ≥3 seed 或 bootstrap）
 - [ ] 延迟是「参考机单次测量」，没做 100 次重复取分位
 - [ ] 只有增强→检测，还没接分割 / 分类下游
 - [x] ONNX 导出（opset 17）+ onnxruntime CPU 延迟已入仓（2.4 节 / `results/onnx_latency_yolov8s.csv`）
